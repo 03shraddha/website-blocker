@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Website Blocker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 440px;
+      background: #0f0f12;
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      background: #141418;
+      border-bottom: 1px solid #222;
+    }
+
+    .dots { display: flex; gap: 5px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .d-r { background: #ff5f57; }
+    .d-y { background: #ffbd2e; }
+    .d-g { background: #28ca41; }
+
+    .title {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #39ff8f;
+    }
+
+    .blink {
+      display: inline-block;
+      width: 7px; height: 12px;
+      background: #39ff8f;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Current site ── */
+    .site-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 20px 0;
+    }
+
+    .site-label {
+      font-size: 12px;
+      color: #888;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    .site-domain {
+      color: #ffffff;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .site-domain.na { color: #777; }
+
+    /* ── Block button ── */
+    .btn-wrap { padding: 14px 20px; }
+
+    #block-btn {
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: #39ff8f;
+      border: 1px solid #39ff8f;
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      font-size: 13px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    #block-btn:hover:not(:disabled) {
+      background: #39ff8f;
+      color: #0f0f12;
+    }
+
+    #block-btn:disabled {
+      color: #555;
+      border-color: #444;
+      cursor: not-allowed;
+    }
+
+    #status-msg {
+      padding: 0 20px 6px;
+      font-size: 11px;
+      min-height: 18px;
+      color: #39ff8f;
+    }
+    #status-msg.error { color: #ff4466; }
+
+    /* ── Separator ── */
+    .sep { height: 1px; background: #1a1a1f; margin: 0; }
+
+    /* ── List ── */
+    .list-section { padding: 14px 20px 20px; }
+
+    .list-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #888;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+
+    .count {
+      background: #39ff8f;
+      color: #0f0f12;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 6px;
+    }
+
+    #domain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    #domain-list::-webkit-scrollbar { width: 3px; }
+    #domain-list::-webkit-scrollbar-thumb { background: #333; }
+
+    #domain-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      background: #141418;
+      border-left: 2px solid #39ff8f;
+    }
+
+    .li-bullet { color: #39ff8f; font-size: 10px; flex-shrink: 0; }
+
+    .domain-name {
+      flex: 1;
+      font-size: 14px;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      font-size: 14px;
+      padding: 0;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+    .remove-btn:hover { color: #ff4466; }
+
+    .empty-state {
+      font-size: 12px;
+      color: #777;
+      padding: 8px 0;
+      list-style: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="dots">
+      <span class="d-r"></span>
+      <span class="d-y"></span>
+      <span class="d-g"></span>
+    </div>
+    <span class="title">WEBSITE_BLOCKER<span class="blink"></span></span>
+    <div style="width:30px"></div>
+  </header>
+
+  <div class="site-row">
+    <span class="site-label">TARGET:</span>
+    <span class="site-domain" id="current-domain">—</span>
+  </div>
+
+  <div class="btn-wrap">
+    <button id="block-btn" disabled>BLOCK THIS WEBSITE</button>
+  </div>
+
+  <p id="status-msg"></p>
+
+  <div class="sep"></div>
+
+  <div class="list-section">
+    <div class="list-head">
+      <span>BLOCKED SITES</span>
+      <span class="count" id="block-count">0</span>
+    </div>
+    <ul id="domain-list"></ul>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

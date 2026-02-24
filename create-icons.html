@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Focus Gate — Generate Icons</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 30px;
+      background: #f0f0f0;
+    }
+    h2 { margin-bottom: 8px; }
+    p  { margin-bottom: 20px; color: #555; font-size: 14px; }
+    .icon-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+    .icon-item {
+      text-align: center;
+    }
+    .icon-item canvas {
+      display: block;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      cursor: pointer;
+      image-rendering: pixelated;
+    }
+    .icon-item p {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #333;
+    }
+    .instructions {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px 20px;
+      max-width: 500px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .instructions ol { padding-left: 20px; }
+    code {
+      background: #eee;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      background: #1a1a2e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #0f3460; }
+  </style>
+</head>
+<body>
+  <h2>Focus Gate — Icon Generator</h2>
+  <p>Right-click each canvas and choose <strong>"Save image as"</strong> to save the icons into the <code>icons/</code> folder.</p>
+
+  <div class="icon-row" id="icon-row"></div>
+
+  <div class="instructions">
+    <strong>Save each file as:</strong>
+    <ol>
+      <li>16px canvas → <code>icons/icon16.png</code></li>
+      <li>48px canvas → <code>icons/icon48.png</code></li>
+      <li>128px canvas → <code>icons/icon128.png</code></li>
+    </ol>
+  </div>
+
+  <button onclick="downloadAll()">Download All Icons Automatically</button>
+
+  <script>
+    function drawIcon(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width  = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Background: rounded dark navy square
+      ctx.fillStyle = "#1a1a2e";
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, size * 0.18);
+        ctx.fill();
+      } else {
+        // Fallback for older Chrome
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      // Lock body (rounded rectangle, golden)
+      const lw = size * 0.46;
+      const lh = size * 0.32;
+      const lx = (size - lw) / 2;
+      const ly = size * 0.48;
+      ctx.fillStyle = "#e2b96f";
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, lw, lh, size * 0.07);
+        ctx.fill();
+      } else {
+        ctx.fillRect(lx, ly, lw, lh);
+      }
+
+      // Lock shackle (arc)
+      const cx = size / 2;
+      const cy = ly;
+      const r  = size * 0.17;
+      ctx.strokeStyle = "#e2b96f";
+      ctx.lineWidth   = Math.max(1, size * 0.1);
+      ctx.lineCap     = "round";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, 0, false);
+      ctx.stroke();
+
+      return canvas;
+    }
+
+    const sizes = [16, 48, 128];
+    const row   = document.getElementById("icon-row");
+
+    sizes.forEach((size) => {
+      const canvas = drawIcon(size);
+      canvas.title = `Right-click → Save image as "icon${size}.png"`;
+
+      const item = document.createElement("div");
+      item.className = "icon-item";
+
+      const label = document.createElement("p");
+      label.textContent = `${size}×${size}`;
+
+      item.appendChild(canvas);
+      item.appendChild(label);
+      row.appendChild(item);
+    });
+
+    function downloadAll() {
+      sizes.forEach((size) => {
+        const canvas = drawIcon(size);
+        const link   = document.createElement("a");
+        link.download = `icon${size}.png`;
+        link.href     = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
