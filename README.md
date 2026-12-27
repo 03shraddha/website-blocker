@@ -1,10 +1,8 @@
+<table align="right"><tr><td><img width="400" src="docs/demo.gif" alt="Blocking x.com, then typing six words to open it for five minutes"><br><sub>The page behind the popup is a stand-in.</sub></td></tr></table>
+
 # Website Blocker — Chrome Extension
 
 A Chrome extension that blocks distracting websites and cleans up YouTube. Block a site, give it a daily limit, or add a pause before it opens. To open a blocked site, you must type what you should be doing instead (minimum 6 words).
-
-![Blocking x.com, then typing six words to open it for five minutes](docs/demo.gif)
-
-*The page behind the popup is a stand-in.*
 
 ---
 
