@@ -1,4 +1,4 @@
-// popup.js — Website Blocker Popup
+// popup.js — the "sites" tab of the popup
 
 (async function () {
   const blockBtn      = document.getElementById("block-btn");
@@ -6,110 +6,129 @@
   const currentDomain = document.getElementById("current-domain");
   const domainList    = document.getElementById("domain-list");
   const blockCount    = document.getElementById("block-count");
+  const addRule       = document.getElementById("add-rule");
+  const addMode       = document.getElementById("add-mode");
+  const addMins       = document.getElementById("add-mins");
+  const addMinutes    = document.getElementById("add-minutes");
 
   // ── 1. Detect current tab's domain ──────────────────────────────────────────
   let activeDomain = null;
-
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-
-  if (tab && tab.url && (tab.url.startsWith("http://") || tab.url.startsWith("https://"))) {
-    try {
-      activeDomain = new URL(tab.url).hostname;
-      currentDomain.textContent = activeDomain;
-      currentDomain.classList.remove("na");
-      blockBtn.disabled = false;
-    } catch {
-      currentDomain.textContent = "ERR:INVALID_URL";
-      currentDomain.classList.add("na");
-    }
+  if (/^https?:/.test(tab?.url || "")) {
+    activeDomain = normalize(new URL(tab.url).hostname);
+    currentDomain.textContent = activeDomain;
   } else {
-    currentDomain.textContent = "NOT_A_WEBPAGE";
-    currentDomain.classList.add("na");
-    blockBtn.disabled = true;
+    currentDomain.textContent = "a page that can't be blocked";
   }
 
-  // ── 2. Render the blocked domains list ──────────────────────────────────────
-  async function renderList() {
-    const { blockedDomains, unlocks } = await getState();
-    domainList.innerHTML = "";
-    blockCount.textContent = blockedDomains.length;
-
-    if (blockedDomains.length === 0) {
-      const li = document.createElement("li");
-      li.className = "empty-state";
-      li.textContent = "no active blocks";
-      domainList.appendChild(li);
-      return;
-    }
-
-    for (const domain of blockedDomains) {
-      const li = document.createElement("li");
-
-      const bullet = document.createElement("span");
-      bullet.className = "li-bullet";
-      bullet.textContent = "▸";
-
-      const nameSpan = document.createElement("span");
-      nameSpan.className = "domain-name";
-      nameSpan.textContent = domain;
-      nameSpan.title = domain;
-
-      const state = document.createElement("span");
-      if (isUnlocked(unlocks, domain)) {
-        const minutes = Math.ceil((unlocks[domain] - Date.now()) / 60000);
-        state.className = "state open";
-        state.textContent = `open ${minutes} min`;
-      } else {
-        state.className = "state";
-        state.textContent = "blocked";
-      }
-
-      const removeBtn = document.createElement("button");
-      removeBtn.className = "remove-btn";
-      removeBtn.textContent = "[✕]";
-      removeBtn.title = `Remove ${domain} from the list`;
-      removeBtn.addEventListener("click", () => openRemoveFlow(domain));
-
-      li.appendChild(bullet);
-      li.appendChild(nameSpan);
-      li.appendChild(state);
-      li.appendChild(removeBtn);
-      domainList.appendChild(li);
-    }
+  // ── 2. The current site ─────────────────────────────────────────────────────
+  function renderCurrent(state) {
+    const covering = activeDomain ? coveringDomains(state.blockedDomains, activeDomain) : [];
+    const open = covering.some((d) => isUnlocked(state.unlocks, d) && ruleFor(state, d).mode !== "pause");
+    addRule.hidden = !activeDomain || covering.length > 0;
+    blockBtn.disabled = !activeDomain || (covering.length > 0 && !open);
+    blockBtn.textContent = open ? "block it again now" : covering.length > 0 ? "already on your list" : "add to my list";
   }
 
-  // ── 3. Block the current site ────────────────────────────────────────────────
+  addMode.addEventListener("change", () => { addMins.hidden = addMode.value !== "limit"; });
+
   blockBtn.addEventListener("click", async () => {
-    if (!activeDomain) return;
-
-    const state = await getState();
-    if (isBlocked(state, activeDomain)) {
-      showStatus("already blocked", false);
-      return;
+    try {
+      await send({
+        type: "blockDomain",
+        domain: activeDomain,
+        rule: { mode: addMode.value, minutes: addMinutes.value },
+      });
+      const state = await getState();
+      const free = !isLocked(state) && !insideHours(state.schedule);
+      showStatus(statusMsg, free ? "on your list. your set hours haven't started, so it's open for now" : "done");
+    } catch (e) {
+      showStatus(statusMsg, e.message, true);
     }
-
-    const res = await chrome.runtime.sendMessage({ type: "blockDomain", domain: activeDomain });
-    if (!res || !res.success) {
-      showStatus("could not block: " + (res?.error || "no response"), true);
-      return;
-    }
-
-    showStatus("blocked: " + normalize(activeDomain), false);
-    await renderList();
+    await render();
   });
 
-  // ── 4. Open the intention flow to remove a domain ──────────────────────────
-  function openRemoveFlow(domain) {
-    chrome.tabs.create({ url: blockPageUrl("https://" + domain + "/") + "&mode=remove" });
-    window.close();
+  // ── 3. The list ─────────────────────────────────────────────────────────────
+  function describe(state, domain) {
+    const { mode, minutes } = ruleFor(state, domain);
+    if (isLocked(state)) return ["lavender", "locked"];
+    if (!insideHours(state.schedule)) return ["yellow", "open, outside your hours"];
+    if (isUnlocked(state.unlocks, domain) && mode !== "pause") {
+      return ["yellow", `open ${Math.ceil((state.unlocks[domain] - Date.now()) / 60000)} min`];
+    }
+    if (mode === "limit") {
+      const used = Math.min(minutes, Math.floor(secondsToday(state, domain) / 60));
+      return [used >= minutes ? "peach" : "yellow", `${used} of ${minutes} min`];
+    }
+    return mode === "pause" ? ["blue", "pauses"] : ["peach", "blocked"];
   }
 
-  // ── 5. Status helper ─────────────────────────────────────────────────────────
-  function showStatus(msg, isError) {
-    statusMsg.textContent = msg;
-    statusMsg.className = isError ? "error" : "";
-    setTimeout(() => { statusMsg.textContent = ""; }, 2500);
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   }
 
-  await renderList();
+  function makeRow(state, domain) {
+    const rule = ruleFor(state, domain);
+    const locked = isLocked(state);
+    const li = el("li");
+
+    const top = el("div", "row");
+    const name = el("span", "domain-name", domain);
+    name.title = domain;
+    const [color, label] = describe(state, domain);
+    top.append(el("span", "star", "★"), name, el("span", `state mark ${color}`, label));
+
+    const bottom = el("div", "row");
+    const mode = addMode.cloneNode(true);
+    mode.removeAttribute("id");
+    mode.setAttribute("aria-label", `what to do with ${domain}`);
+    mode.value = rule.mode;
+    const mins = el("label", "mins");
+    const minutes = el("input");
+    Object.assign(minutes, { type: "number", min: 1, max: 600, value: rule.minutes });
+    mins.append(minutes, " min");
+    mins.hidden = rule.mode !== "limit";
+    const remove = el("button", "text-btn remove-btn", "remove");
+    remove.title = `remove ${domain} from the list`;
+    mode.disabled = minutes.disabled = remove.disabled = locked;
+
+    const change = async () => {
+      const next = cleanRule({ mode: mode.value, minutes: minutes.value });
+      try {
+        const text = isLooserRule(rule, next) ? await askWhy(li) : "";
+        if (text !== null) await send({ type: "setRule", domain, rule: next, text });
+        showStatus(statusMsg, "");
+      } catch (e) {
+        showStatus(statusMsg, e.message, true);
+      }
+      await render();
+    };
+    mode.addEventListener("change", change);
+    minutes.addEventListener("change", change);
+    remove.addEventListener("click", () => {
+      chrome.tabs.create({ url: blockPageUrl("https://" + domain + "/") + "&mode=remove" });
+      window.close();
+    });
+
+    bottom.append(mode, mins, remove);
+    li.append(top, bottom);
+    return li;
+  }
+
+  async function render() {
+    const state = await getState();
+    renderCurrent(state);
+    blockCount.textContent = state.blockedDomains.length;
+    domainList.replaceChildren(
+      ...(state.blockedDomains.length
+        ? state.blockedDomains.map((d) => makeRow(state, d))
+        : [el("li", "empty-state", "nothing on it yet")])
+    );
+  }
+
+  document.addEventListener("plan-changed", render);
+  await render();
 })();

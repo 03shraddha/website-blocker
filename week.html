@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your week — Website Blocker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    body { padding: 64px 24px; font-size: 16px; }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+    h2 { margin: 40px 0 10px; font-size: 16px; font-weight: 600; }
+    .sub, .empty { color: var(--muted); }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-weight: 400; font-size: 14px; color: var(--muted); }
+    th, td { padding: 9px 0 9px 16px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th:first-child, td:first-child { padding-left: 0; text-align: left; }
+    ul { list-style: none; }
+    li { display: grid; grid-template-columns: 128px 1fr; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+    li time { color: var(--muted); font-size: 14px; line-height: 26px; }
+    li p { margin-top: 4px; }
+    .end { display: flex; justify-content: space-between; gap: 16px; margin-top: 32px; font-size: 14px; color: var(--muted); }
+    .end .text-btn { flex: none; font-size: 14px; }
+    @media (max-width: 520px) { li { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>your week</h1>
+    <p class="sub">the last 7 days, today included</p>
+
+    <h2>websites on your list:</h2>
+    <p class="empty" id="no-sites" hidden>nothing yet. this fills up as you browse</p>
+    <div class="scroll">
+      <table id="sites" hidden>
+        <thead><tr><th>website</th><th>stopped you</th><th>you opened it</th><th>time spent</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2>what you said you should be doing:</h2>
+    <p class="empty" id="no-words" hidden>nothing yet. what you type to open a website shows up here</p>
+    <ul id="words"></ul>
+
+    <p class="end"><span>this stays on your computer. entries older than 30 days are deleted</span>
+      <button class="text-btn" id="clear">clear history</button></p>
+  </main>
+  <script src="shared.js"></script>
+  <script src="week.js"></script>
+</body>
+</html>

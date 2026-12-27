@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Website Blocker",
-  "version": "1.1.0",
-  "description": "Block distracting sites and state your intention before unblocking.",
+  "version": "1.3.1",
+  "description": "Block distracting sites, and hide Shorts, recommendations and other distractions on YouTube.",
 
   "icons": {
     "16":  "icons/icon16.png",
@@ -30,6 +30,19 @@
       "js": ["shared.js", "content.js"],
       "run_at": "document_start",
       "all_frames": false
+    },
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
+      "css": ["youtube/content.css"],
+      "js": ["youtube/defaults.js", "youtube/content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/embed/*", "https://www.youtube-nocookie.com/embed/*"],
+      "css": ["youtube/content.css"],
+      "js": ["youtube/defaults.js", "youtube/content.js"],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
 

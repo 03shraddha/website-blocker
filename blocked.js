@@ -1,101 +1,112 @@
 // blocked.js — Website Blocker Block Screen Logic
 //
-// The original URL is passed as ?url=<encoded> by content.js.
-// The domain is extracted from that URL.
+// ?url=<encoded> is the page you wanted, set by content.js or background.js.
 // ?mode=remove (from the popup) takes the domain off the list for good.
-// Without it, the site opens for UNLOCK_MINUTES and is then blocked again.
+// Otherwise the screen depends on why the site is closed: block, limit, pause or lock.
 
-(function () {
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const params   = new URLSearchParams(location.search);
+  const removing = params.get("mode") === "remove";
+  const textarea = $("intention-input");
+  const counter  = $("word-counter");
+  const button   = $("submit-btn");
+  const errorMsg = $("error-msg");
 
-  // ── 1. Read original URL from query param ────────────────────────────────
-  const params      = new URLSearchParams(window.location.search);
-  const encodedUrl  = params.get("url");
-  const originalUrl = encodedUrl || null; // URLSearchParams already decodes it
-  const removing    = params.get("mode") === "remove";
+  $("close-btn").addEventListener("click", async () => {
+    const tab = await chrome.tabs.getCurrent();
+    chrome.tabs.remove(tab.id);
+  });
 
-  const domainLabel = document.getElementById("blocked-domain-label");
-  let blockedDomain = "";
+  // ── 1. Which site, and why it is closed ──────────────────────────────────
+  let target = null;
+  try {
+    const url = new URL(params.get("url"));
+    if (/^https?:$/.test(url.protocol)) target = url;
+  } catch { /* no usable address */ }
 
-  if (originalUrl) {
+  document.querySelector("main").hidden = false;
+  if (!target) {
+    $("heading").textContent = "i don't know which website this is.";
+    $("blocked-domain-label").hidden = true;
+    button.hidden = true;
+    return;
+  }
+
+  const host    = normalize(target.hostname);
+  const state   = await getState();
+  const verdict = decide(state, host);
+  const reason  = isLocked(state) ? "lock" : removing ? "remove" : verdict?.reason;
+
+  // The site opened again since this page loaded, for example after set hours ended.
+  if (!reason) return location.replace(target.href);
+
+  $("blocked-domain-label").textContent = host;
+  if (!removing) chrome.runtime.sendMessage({ type: "logStop", host });
+
+  const views = {
+    block:  { heading: "you blocked", button: `open for ${UNLOCK_MINUTES} minutes`, footer: `it gets blocked again after ${UNLOCK_MINUTES} minutes` },
+    limit:  { heading: `that's your ${verdict?.minutes} min today on`, button: `${UNLOCK_MINUTES} more minutes`, footer: "your limit starts again tomorrow" },
+    remove: { heading: "remove", end: " from your list?", button: "remove from list", footer: "this website will stay unblocked" },
+    pause:  { heading: "take a breath before", button: `open ${host}`, footer: "" },
+    lock:   { heading: "you're locked in.", end: ` opens after ${clockTime(state.lockUntil)}`, footer: "" },
+  };
+  const view = views[reason];
+  $("heading").textContent     = view.heading;
+  $("heading-end").textContent = view.end || "";
+  $("footer").textContent      = view.footer;
+  button.textContent           = view.button || "";
+  if (reason === "lock") { button.hidden = true; return; }
+
+  // ── 2. Send the request, then go to the page ─────────────────────────────
+  async function submit(message) {
+    button.disabled = true;
+    errorMsg.textContent = "";
     try {
-      blockedDomain = new URL(originalUrl).hostname.replace(/^www\./, "");
-      domainLabel.textContent = blockedDomain;
-    } catch {
-      domainLabel.textContent = "blocked site";
+      const res = await chrome.runtime.sendMessage(message);
+      if (!res?.success) throw new Error(res?.error || "no answer from the extension");
+      location.replace(target.href);
+    } catch (err) {
+      errorMsg.textContent = `that didn't work: ${err.message}`;
+      button.disabled = false;
     }
-  } else {
-    domainLabel.textContent = "blocked site";
   }
 
-  const buttonLabel = removing ? "Remove from list" : `Open for ${UNLOCK_MINUTES} minutes`;
-  document.getElementById("submit-btn").textContent = buttonLabel;
-  document.getElementById("footer").textContent = removing
-    ? "Website Blocker — this site will stay unblocked"
-    : `Website Blocker — blocks again after ${UNLOCK_MINUTES} minutes`;
-
-  // ── 2. Word counter ──────────────────────────────────────────────────────
-  const MIN_WORDS = 6;
-  const textarea  = document.getElementById("intention-input");
-  const counter   = document.getElementById("word-counter");
-  const submitBtn = document.getElementById("submit-btn");
-  const errorMsg  = document.getElementById("error-msg");
-
-  function countWords(text) {
-    return text.trim().split(/\s+/).filter(Boolean).length;
+  // ── 3. Pause: wait, then open ────────────────────────────────────────────
+  if (reason === "pause") {
+    $("breath").hidden = false;
+    // Counts only while you look at the page, so a background tab can't sit it out.
+    let left = PAUSE_SECONDS;
+    const show = () => {
+      $("breath-text").textContent = left > 0 ? `${left} seconds. do you still want to open it?` : "do you still want to open it?";
+      button.disabled = left > 0;
+    };
+    show();
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      left -= 1;
+      show();
+      if (left <= 0) clearInterval(timer);
+    }, 1000);
+    button.addEventListener("click", () => submit({ type: "passPause", host }));
+    return;
   }
+
+  // ── 4. Block, limit, remove: type the words ──────────────────────────────
+  $("words").hidden = false;
+  counter.textContent = `at least ${MIN_WORDS} words`;
 
   textarea.addEventListener("input", () => {
-    const count = countWords(textarea.value);
-    errorMsg.textContent = "";
-
-    if (count === 0) {
-      counter.textContent = "";
-      counter.className   = "counter";
-      submitBtn.disabled  = true;
-    } else if (count < MIN_WORDS) {
-      counter.textContent = `${count} / ${MIN_WORDS} words`;
-      counter.className   = "counter warn";
-      submitBtn.disabled  = true;
-    } else {
-      counter.textContent = `${count} words ✓`;
-      counter.className   = "counter valid";
-      submitBtn.disabled  = false;
-    }
+    const count  = countWords(textarea.value);
+    const enough = count >= MIN_WORDS;
+    counter.textContent = enough ? `${count} words ✓` : count ? `${count} / ${MIN_WORDS} words` : `at least ${MIN_WORDS} words`;
+    counter.classList.toggle("valid", enough);
+    button.disabled = !enough;
   });
 
-  // ── 3. Submit: unlock domain → redirect back ─────────────────────────────
-  submitBtn.addEventListener("click", async () => {
-    if (countWords(textarea.value) < MIN_WORDS) {
-      errorMsg.textContent = `// ERR: minimum ${MIN_WORDS} words required`;
-      return;
-    }
-
-    if (!blockedDomain) {
-      errorMsg.textContent = "// ERR: unknown domain — please close this tab";
-      return;
-    }
-
-    submitBtn.disabled    = true;
-    submitBtn.textContent = "UNLOCKING...";
-    errorMsg.textContent  = "";
-
-    try {
-      const res = await chrome.runtime.sendMessage(
-        removing
-          ? { type: "removeDomain", domain: blockedDomain }
-          : { type: "unlockHost", host: blockedDomain }
-      );
-
-      if (!res || !res.success) throw new Error(res?.error || "unlock failed");
-
-      // Redirect back to the exact original URL (or homepage as fallback)
-      window.location.href = originalUrl || `https://${blockedDomain}/`;
-
-    } catch (err) {
-      errorMsg.textContent  = `// ERR: ${err.message}`;
-      submitBtn.disabled    = false;
-      submitBtn.textContent = buttonLabel;
-    }
-  });
-
+  button.addEventListener("click", () => submit(
+    removing
+      ? { type: "removeDomain", domain: host, text: textarea.value }
+      : { type: "unlockHost", host, text: textarea.value }
+  ));
 })();

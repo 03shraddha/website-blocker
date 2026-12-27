@@ -51,7 +51,7 @@
     button {
       margin-top: 20px;
       padding: 10px 24px;
-      background: #1a1a2e;
+      background: #1a1a1a;
       color: white;
       border: none;
       border-radius: 8px;
@@ -85,8 +85,8 @@
       canvas.height = size;
       const ctx = canvas.getContext("2d");
 
-      // Background: rounded dark navy square
-      ctx.fillStyle = "#1a1a2e";
+      // Background: rounded peach square
+      ctx.fillStyle = "#ffd2ba";
       if (ctx.roundRect) {
         ctx.beginPath();
         ctx.roundRect(0, 0, size, size, size * 0.18);
@@ -96,12 +96,12 @@
         ctx.fillRect(0, 0, size, size);
       }
 
-      // Lock body (rounded rectangle, golden)
+      // Lock body (rounded rectangle, near-black)
       const lw = size * 0.46;
       const lh = size * 0.32;
       const lx = (size - lw) / 2;
       const ly = size * 0.48;
-      ctx.fillStyle = "#e2b96f";
+      ctx.fillStyle = "#1a1a1a";
       if (ctx.roundRect) {
         ctx.beginPath();
         ctx.roundRect(lx, ly, lw, lh, size * 0.07);
@@ -114,7 +114,7 @@
       const cx = size / 2;
       const cy = ly;
       const r  = size * 0.17;
-      ctx.strokeStyle = "#e2b96f";
+      ctx.strokeStyle = "#1a1a1a";
       ctx.lineWidth   = Math.max(1, size * 0.1);
       ctx.lineCap     = "round";
       ctx.beginPath();

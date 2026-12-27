@@ -1,0 +1,226 @@
+/* Feed Tamer. Every rule is gated on an ft-<key> attribute that content.js sets on <html>. */
+
+/* ---------- Shorts ---------- */
+html[ft-shorts] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[ft-shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[ft-shorts] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[ft-shorts] ytd-reel-shelf-renderer,
+html[ft-shorts] ytd-rich-shelf-renderer[is-shorts],
+html[ft-shorts] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[ft-shorts] ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html[ft-shorts] ytd-rich-section-renderer:has(ytd-reel-shelf-renderer),
+html[ft-shorts] ytd-rich-grid-renderer[is-shorts-grid],
+html[ft-shorts] grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+html[ft-shorts] grid-shelf-view-model:has(a[href*="/shorts/"]),
+html[ft-shorts] ytd-item-section-renderer:has(> #contents > grid-shelf-view-model ytm-shorts-lockup-view-model) > #header,
+html[ft-shorts] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+html[ft-shorts] ytd-video-renderer:has(a[href*="/shorts/"]),
+html[ft-shorts] ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+html[ft-shorts] ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+html[ft-shorts] yt-lockup-view-model:has(a[href*="/shorts/"]),
+html[ft-shorts] ytd-notification-renderer:has(a[href^="/shorts/"]),
+html[ft-shorts] ytm-shorts-lockup-view-model,
+html[ft-shorts] ytm-shorts-lockup-view-model-v2,
+html[ft-shorts] yt-tab-shape[tab-title="Shorts"],
+html[ft-shorts] yt-chip-cloud-chip-renderer[ft-shorts-chip],
+html[ft-shorts] chip-shape[ft-shorts-chip],
+html[ft-shorts] #player-shorts-container,
+html[ft-shorts] ytd-shorts,
+html[ft-shorts] ytd-reel-video-renderer,
+html[ft-shorts] ytm-reel-shelf-renderer,
+html[ft-shorts] ytm-rich-grid-renderer.is_shorts,
+html[ft-shorts] ytm-video-with-context-renderer:has(a[href*="/shorts/"]),
+html[ft-shorts] ytm-pivot-bar-renderer > ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
+  display: none !important;
+}
+
+/* ---------- Home and menus ---------- */
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header,
+html[ft-feed] ytd-browse[page-subtype="home"] #contents.ytd-rich-grid-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-two-column-browse-results-renderer ytd-rich-grid-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-continuation-item-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-watch-card-rich-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-feed-nudge-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-rich-section-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-statement-banner-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-brand-video-singleton-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-ad-slot-renderer,
+html[ft-feed] ytd-browse[page-subtype="home"] ytd-banner-promo-renderer,
+html[ft-feed] ytd-browse[role="main"]:not([page-subtype]):has(ytd-feed-filter-chip-bar-renderer) ytd-rich-grid-renderer,
+html[ft-feed] ytm-browse div[tab-identifier="FEwhat_to_watch"],
+html[ft-redirect_home][ft-feed]:not([ft-subs]) ytd-guide-entry-renderer:has(a[href="/"]),
+html[ft-redirect_home][ft-feed]:not([ft-subs]) ytd-mini-guide-entry-renderer[aria-label="Home"],
+html[ft-subs] ytd-guide-entry-renderer:has(a[href^="/feed/subscriptions"]),
+html[ft-subs] ytd-mini-guide-entry-renderer[aria-label="Subscriptions"],
+html[ft-subs] ytd-guide-section-renderer:has(a[href^="/feed/channels"]),
+html[ft-subs] ytd-guide-collapsible-section-entry-renderer:has(a[href^="/feed/channels"]),
+html[ft-subs] ytd-browse[page-subtype="subscriptions"],
+html[ft-subs] ytm-pivot-bar-renderer > ytm-pivot-bar-item-renderer:has(.pivot-subs),
+html[ft-trending] ytd-guide-section-renderer:has(a[href^="/feed/storefront"]),
+html[ft-trending] ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
+html[ft-trending] ytd-guide-entry-renderer:has(a[href^="/feed/explore"]),
+html[ft-trending] ytd-guide-entry-renderer:has(a[href^="/feed/hype"]),
+html[ft-trending] ytd-mini-guide-entry-renderer[aria-label="Explore"],
+html[ft-trending] ytd-browse[page-subtype="trending"],
+html[ft-trending] ytm-pivot-bar-renderer > ytm-pivot-bar-item-renderer:has(.pivot-trending),
+html[ft-you] ytd-guide-entry-renderer:has(a[href="/feed/you"]),
+html[ft-you] ytd-guide-entry-renderer:has(a[href="/feed/history"]),
+html[ft-you] ytd-guide-entry-renderer:has(a[href^="/playlist?list=WL"]),
+html[ft-you] ytd-guide-entry-renderer:has(a[href="/feed/library"]),
+html[ft-you] ytd-mini-guide-entry-renderer[aria-label="You"],
+html[ft-you] ytd-guide-collapsible-section-entry-renderer,
+html[ft-moreyt] ytd-guide-section-renderer:has(a[href^="https://music.youtube.com"]),
+html[ft-moreyt] ytd-guide-section-renderer:has(a[href^="https://studio.youtube.com"]),
+html[ft-moreyt] ytd-guide-section-renderer:has(a[href^="https://www.youtubekids.com"]),
+html[ft-header] #masthead-container,
+html[ft-header] #guide-spacer,
+html[ft-header] .mobile-topbar-header,
+html[ft-notifs] ytd-notification-topbar-button-renderer,
+html[ft-notifs] ytd-notification-topbar-button-shape-renderer,
+html[ft-notifs] ytd-masthead #buttons > ytd-notification-topbar-button-renderer,
+html[ft-search] ytd-search ytd-horizontal-card-list-renderer,
+html[ft-search] ytd-search ytd-shelf-renderer,
+html[ft-search] ytd-search ytd-reel-shelf-renderer,
+html[ft-search] ytd-search ytd-vertical-list-renderer:has(ytd-shelf-renderer),
+html[ft-search] ytd-search ytd-secondary-search-container-renderer,
+html[ft-search] ytd-search ytd-search-pyv-renderer {
+  display: none !important;
+}
+html[ft-header] ytd-page-manager#page-manager { margin-top: 0 !important; }
+html[ft-header] ytd-mini-guide-renderer { top: 0 !important; }
+html[ft-feed] ytd-browse[page-subtype="home"] { min-height: 40vh; }
+
+/* ---------- Watch page ---------- */
+html[ft-sidebar] ytd-watch-flexy #secondary,
+html[ft-sidebar] ytd-watch-flexy #secondary-inner,
+html[ft-recommended] ytd-watch-next-secondary-results-renderer,
+html[ft-recommended] ytd-watch-flexy #related,
+html[ft-recommended] .ytp-pause-overlay,
+html[ft-recommended] .ytp-suggestion-set,
+html[ft-recommended] ytm-item-section-renderer[section-identifier="related-items"],
+html[ft-chat] ytd-live-chat-frame#chat,
+html[ft-chat] #chat-container,
+html[ft-playlists] ytd-watch-flexy #playlist,
+html[ft-playlists] ytm-playlist,
+html[ft-donate] #donation-shelf,
+html[ft-donate] ytd-donation-shelf-renderer,
+html[ft-donate] ytm-donation-shelf-renderer-outer,
+html[ft-endscreen] .html5-endscreen:not(.mweb-endscreen),
+html[ft-endscreen] .ytp-endscreen-content,
+html[ft-endscreen] .ytp-fullscreen-grid,
+html[ft-endscreen] .ytp-mweb-endscreen-play-next,
+html[ft-endscreen] .ytp-mweb-endscreen-play-previous,
+html[ft-cards] .ytp-ce-element,
+html[ft-cards] .ytp-ce-hide-button-container,
+html[ft-cards] .ytp-cards-teaser,
+html[ft-cards] .ytp-cards-button,
+html[ft-comments] ytd-comments#comments,
+html[ft-comments] #comments,
+html[ft-comments] #comment-teaser,
+html[ft-comments] ytm-comment-section-renderer,
+html[ft-comments] ytm-comments-entry-point-header-renderer,
+html[ft-comments] ytm-engagement-panel,
+html[ft-prof] ytd-comment-view-model #author-thumbnail,
+html[ft-prof] ytd-comment-renderer #author-thumbnail,
+html[ft-prof] .comment-icon-container,
+html[ft-mix] ytd-compact-radio-renderer,
+html[ft-mix] ytd-radio-renderer,
+html[ft-mix] ytm-compact-radio-renderer,
+html[ft-mix] ytm-radio-renderer,
+html[ft-mix] .ytp-videowall-still[data-is-mix="true"],
+html[ft-mix] a[href*="start_radio=1"],
+html[ft-mix] ytd-rich-item-renderer:has(a[href*="start_radio=1"]),
+html[ft-mix] yt-lockup-view-model:has(a[href*="start_radio=1"]),
+html[ft-mix] yt-lockup-view-model:has(a[href*="list=RD"]),
+html[ft-merch] #clarify-box,
+html[ft-merch] #offer-module,
+html[ft-merch] #ticket-shelf,
+html[ft-merch] ytd-ticket-shelf-renderer,
+html[ft-merch] ytd-merch-shelf-renderer,
+html[ft-merch] ytd-product-item-renderer,
+html[ft-merch] yt-alert-with-actions-renderer,
+html[ft-merch] .ytp-drawer,
+html[ft-merch] ytm-compact-offer-module-renderer,
+html[ft-meta] ytd-watch-metadata,
+html[ft-meta] #primary-inner > #info,
+html[ft-meta] ytm-item-section-renderer[section-identifier="slim-video-metadata"],
+html[ft-bar] ytd-watch-metadata #actions,
+html[ft-bar] #info > #menu-container,
+html[ft-bar] .slim-video-metadata-actions,
+html[ft-channel] ytd-watch-metadata #owner,
+html[ft-channel] ytm-slim-owner-renderer,
+html[ft-desc] ytd-watch-metadata #description,
+html[ft-desc] ytd-watch-metadata #description-inner,
+html[ft-desc] ytm-slim-video-metadata-section-renderer .slim-video-metadata-info,
+html[ft-annotations] .annotation,
+html[ft-annotations] .iv-branding,
+html[ft-annotations] .ytp-iv-video-content,
+html[ft-autoplay] .ytp-autonav-endscreen,
+html[ft-autoplay] .ytp-autonav-endscreen-countdown-container,
+html[ft-autoplay] .ytp-next-button,
+html[ft-autoplay] .ytp-prev-button,
+html[ft-autoplay] button.ytp-autonav-toggle-button,
+html[ft-autoplay] .ytm-autonav-bar,
+html[ft-autoplay] .ytm-autonav-toggle-button-container {
+  display: none !important;
+}
+/* Playlists need their next and previous buttons back. */
+html[ft-autoplay] ytd-watch-flexy[playlist] .ytp-next-button,
+html[ft-autoplay] ytd-watch-flexy[playlist] .ytp-prev-button { display: inline-block !important; }
+/* Without the sidebar, let the video fill the window and sit in the middle. YouTube's own
+   max-width on #primary follows the window height, so the title stays in view. */
+html[ft-sidebar] ytd-watch-flexy[is-two-columns_]:not([full-bleed-player]) #columns.ytd-watch-flexy {
+  min-width: 0;
+}
+html[ft-sidebar] ytd-watch-flexy[is-two-columns_]:not([full-bleed-player]) #primary.ytd-watch-flexy {
+  margin-inline: 0;
+  padding-inline: 24px;
+}
+
+/* ---------- Extras ---------- */
+html[ft-thumbs] ytd-thumbnail img,
+html[ft-thumbs] yt-thumbnail-view-model img,
+html[ft-thumbs] .yt-core-image,
+html[ft-thumbs] ytd-playlist-thumbnail img {
+  filter: blur(18px) grayscale(0.6);
+  transition: filter 0.15s ease;
+}
+html[ft-thumbs] ytd-thumbnail:hover img,
+html[ft-thumbs] yt-thumbnail-view-model:hover img,
+html[ft-thumbs] ytd-playlist-thumbnail:hover img { filter: none; }
+html[ft-thumbs] ytd-watch-flexy #movie_player .yt-core-image { filter: none; }
+
+html[ft-stats] ytd-video-meta-block #metadata-line,
+html[ft-stats] yt-content-metadata-view-model .yt-content-metadata-view-model__metadata-row:has(span[role="text"]) span:nth-child(1),
+html[ft-stats] ytd-watch-metadata #info-container #info,
+html[ft-stats] ytd-watch-metadata like-button-view-model .yt-spec-button-shape-next__button-text-content,
+html[ft-stats] #segmented-like-button .yt-spec-button-shape-next__button-text-content,
+html[ft-stats] ytd-comment-view-model #vote-count-middle,
+html[ft-stats] ytd-comment-engagement-bar #vote-count-middle,
+html[ft-stats] #owner-sub-count,
+html[ft-stats] ytd-video-owner-renderer #owner-sub-count {
+  display: none !important;
+}
+
+html[ft-premium] ytd-guide-entry-renderer:has(a[href="/premium"]),
+html[ft-premium] #endpoint[href^="/premium"],
+html[ft-premium] ytd-mealbar-promo-renderer,
+html[ft-premium] ytd-primetime-promo-renderer,
+html[ft-premium] ytd-popup-container ytd-single-option-survey-renderer,
+html[ft-premium] ytd-guide-signin-promo-renderer,
+html[ft-premium] #masthead-ad,
+html[ft-premium] ytd-statement-banner-renderer,
+html[ft-premium] ytd-banner-promo-renderer-background,
+html[ft-premium] yt-mealbar-promo-renderer,
+html[ft-premium] ytd-button-renderer:has(a[href*="/premium"]) {
+  display: none !important;
+}
+
+html[ft-previews] ytd-video-preview,
+html[ft-previews] #video-preview,
+html[ft-previews] ytd-moving-thumbnail-renderer,
+html[ft-previews] yt-thumbnail-view-model .ytThumbnailHoverOverlay,
+html[ft-previews] ytd-thumbnail-overlay-inline-unplayable-renderer { display: none !important; }
+html[ft-previews] ytd-thumbnail-overlay-toggle-button-renderer { pointer-events: auto; }

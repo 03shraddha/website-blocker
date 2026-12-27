@@ -1,6 +1,6 @@
 # Website Blocker — Chrome Extension
 
-A minimal Chrome extension that blocks distracting websites. To open a blocked site, you must type what you should be doing instead (minimum 6 words). The site opens for 5 minutes, then the extension blocks it again.
+A Chrome extension that blocks distracting websites and cleans up YouTube. Block a site, give it a daily limit, or add a pause before it opens. To open a blocked site, you must type what you should be doing instead (minimum 6 words).
 
 ---
 
@@ -35,15 +35,34 @@ The extension icon will appear in your Chrome toolbar. If you don't see it, clic
 
 ## How to use
 
-1. Navigate to any website you want to block
-2. Click the **Website Blocker** icon in your toolbar
-3. Click **Block This Website**
-4. Every open tab on that site changes to the block screen, and so does every new visit. Subdomains are blocked too: `x.com` also covers `pro.x.com`
-5. To open the site for 5 minutes: type at least 6 words describing what you should be doing, then click **Open for 5 minutes**
-6. To block it again sooner: open the popup on that site and click **Block This Website**
-7. To take a site off the list for good: click **[✕]** next to it in the popup, type your 6 words, then click **Remove from list**
+### Sites
 
-To change the 5 minutes, edit `UNLOCK_MINUTES` in `shared.js`, then reload the extension at `chrome://extensions/`.
+1. Go to a website, click the **Website Blocker** icon, pick a rule and click **add to my list**
+2. The rule decides what happens:
+   - **always block it**: the block screen shows. Type at least 6 words about what you should be doing to open the site for 5 minutes
+   - **limit it each day**: the site is open until your minutes for the day run out, then it is blocked
+   - **pause before it opens**: you wait 10 seconds, then choose. You are not asked again for 10 minutes
+3. A rule covers subdomains too: `x.com` also covers `pro.x.com`. Tabs that are already open are blocked as well
+4. To change a rule, use the menu under the site in the list. To take a site off, click **remove**
+
+Any change that makes a site easier to open asks for your 6 words first.
+
+### Plan
+
+- **lock in**: blocks your whole list for 25 minutes, 1 hour or 2 hours. Until it ends you can't open, change or remove a site
+- **block only at set hours**: your list applies on the days and hours you pick, and is open outside them. A range such as 22:00 to 06:00 runs past midnight
+
+### Your week
+
+Click **your week** in the popup. For the last 7 days it shows how often each site stopped you, how often you opened it, the time you spent, and what you typed. This stays on your computer and is deleted after 30 days.
+
+Time counts while a listed site is on screen. The lengths above are settings at the top of `shared.js`. Reload the extension at `chrome://extensions/` after you change them.
+
+### YouTube
+
+Open the popup on YouTube, or click the **youtube** tab in it. Each switch hides one thing: Shorts, the home feed, the sidebar, end screens, comments and more. Changes apply at once. It also works on YouTube videos embedded in other sites. **clean up youtube** turns the whole section on or off.
+
+This is separate from blocking. To block YouTube completely, add it to your list in the **sites** tab.
 
 ---
 
@@ -52,9 +71,15 @@ To change the 5 minutes, edit `UNLOCK_MINUTES` in `shared.js`, then reload the e
 | File | Purpose |
 |------|---------|
 | `manifest.json` | Extension config (MV3) |
-| `shared.js` | Shared rules: domain matching, unlock length |
-| `background.js` | Service worker — edits the list, times unlocks, blocks open tabs |
-| `content.js` | Runs on every page, checks if site is blocked |
-| `popup.html/js` | Extension popup UI |
-| `blocked.html/js` | Block screen with intention input |
+| `shared.js` | The rules: matching, limits, hours, and the decision to block |
+| `background.js` | Makes every change, times unlocks, counts time, keeps history |
+| `content.js` | Runs on every page: checks the rules and counts time |
+| `popup.html/js/css` | Popup and its **sites** tab |
+| `plan.js` | The **plan** tab |
+| `tabs.js` | Switches between the popup tabs |
+| `ask-why.js` | Asks for the 6 words in the popup |
+| `blocked.html/js` | Block, limit, pause and lock-in screens |
+| `week.html/js` | The **your week** page |
+| `theme.css` | Colors and type |
+| `youtube/` | YouTube settings, page rules and the **youtube** tab |
 | `icons/` | Extension icons |
