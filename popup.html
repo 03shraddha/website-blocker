@@ -165,6 +165,14 @@
       white-space: nowrap;
     }
 
+    .state {
+      font-size: 11px;
+      color: #888;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .state.open { color: #ffbd2e; }
+
     .remove-btn {
       background: none;
       border: none;
@@ -219,6 +227,7 @@
     <ul id="domain-list"></ul>
   </div>
 
+  <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

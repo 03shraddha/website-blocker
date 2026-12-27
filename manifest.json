@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Website Blocker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Block distracting sites and state your intention before unblocking.",
 
   "icons": {
@@ -27,7 +27,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
+      "js": ["shared.js", "content.js"],
       "run_at": "document_start",
       "all_frames": false
     }
@@ -35,6 +35,7 @@
 
   "permissions": [
     "storage",
+    "alarms",
     "tabs"
   ],
 

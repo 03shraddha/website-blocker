@@ -1,4 +1,4 @@
-// popup.js — Focus Gate Popup
+// popup.js — Website Blocker Popup
 
 (async function () {
   const blockBtn      = document.getElementById("block-btn");
@@ -6,8 +6,6 @@
   const currentDomain = document.getElementById("current-domain");
   const domainList    = document.getElementById("domain-list");
   const blockCount    = document.getElementById("block-count");
-
-  const normalize = (h) => h.replace(/^www\./, "");
 
   // ── 1. Detect current tab's domain ──────────────────────────────────────────
   let activeDomain = null;
@@ -32,7 +30,7 @@
 
   // ── 2. Render the blocked domains list ──────────────────────────────────────
   async function renderList() {
-    const { blockedDomains = [] } = await chrome.storage.sync.get("blockedDomains");
+    const { blockedDomains, unlocks } = await getState();
     domainList.innerHTML = "";
     blockCount.textContent = blockedDomains.length;
 
@@ -56,14 +54,25 @@
       nameSpan.textContent = domain;
       nameSpan.title = domain;
 
+      const state = document.createElement("span");
+      if (isUnlocked(unlocks, domain)) {
+        const minutes = Math.ceil((unlocks[domain] - Date.now()) / 60000);
+        state.className = "state open";
+        state.textContent = `open ${minutes} min`;
+      } else {
+        state.className = "state";
+        state.textContent = "blocked";
+      }
+
       const removeBtn = document.createElement("button");
       removeBtn.className = "remove-btn";
       removeBtn.textContent = "[✕]";
-      removeBtn.title = `Unblock ${domain}`;
-      removeBtn.addEventListener("click", () => openUnblockFlow(domain));
+      removeBtn.title = `Remove ${domain} from the list`;
+      removeBtn.addEventListener("click", () => openRemoveFlow(domain));
 
       li.appendChild(bullet);
       li.appendChild(nameSpan);
+      li.appendChild(state);
       li.appendChild(removeBtn);
       domainList.appendChild(li);
     }
@@ -73,28 +82,25 @@
   blockBtn.addEventListener("click", async () => {
     if (!activeDomain) return;
 
-    const { blockedDomains = [] } = await chrome.storage.sync.get("blockedDomains");
-    const normalizedDomain = normalize(activeDomain);
-
-    if (blockedDomains.some((d) => normalize(d) === normalizedDomain)) {
+    const state = await getState();
+    if (isBlocked(state, activeDomain)) {
       showStatus("already blocked", false);
       return;
     }
 
-    blockedDomains.push(normalizedDomain);
-    await chrome.storage.sync.set({ blockedDomains });
+    const res = await chrome.runtime.sendMessage({ type: "blockDomain", domain: activeDomain });
+    if (!res || !res.success) {
+      showStatus("could not block: " + (res?.error || "no response"), true);
+      return;
+    }
 
-    showStatus("blocked: " + normalizedDomain, false);
+    showStatus("blocked: " + normalize(activeDomain), false);
     await renderList();
   });
 
-  // ── 4. Open the intention flow to unblock a domain ──────────────────────────
-  function openUnblockFlow(domain) {
-    const blockUrl =
-      chrome.runtime.getURL("blocked.html") +
-      "?url=" +
-      encodeURIComponent("https://" + domain + "/");
-    chrome.tabs.create({ url: blockUrl });
+  // ── 4. Open the intention flow to remove a domain ──────────────────────────
+  function openRemoveFlow(domain) {
+    chrome.tabs.create({ url: blockPageUrl("https://" + domain + "/") + "&mode=remove" });
     window.close();
   }
 

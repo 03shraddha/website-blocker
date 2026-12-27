@@ -2,13 +2,16 @@
 //
 // The original URL is passed as ?url=<encoded> by content.js.
 // The domain is extracted from that URL.
+// ?mode=remove (from the popup) takes the domain off the list for good.
+// Without it, the site opens for UNLOCK_MINUTES and is then blocked again.
 
 (function () {
 
   // ── 1. Read original URL from query param ────────────────────────────────
   const params      = new URLSearchParams(window.location.search);
   const encodedUrl  = params.get("url");
-  const originalUrl = encodedUrl ? decodeURIComponent(encodedUrl) : null;
+  const originalUrl = encodedUrl || null; // URLSearchParams already decodes it
+  const removing    = params.get("mode") === "remove";
 
   const domainLabel = document.getElementById("blocked-domain-label");
   let blockedDomain = "";
@@ -23,6 +26,12 @@
   } else {
     domainLabel.textContent = "blocked site";
   }
+
+  const buttonLabel = removing ? "Remove from list" : `Open for ${UNLOCK_MINUTES} minutes`;
+  document.getElementById("submit-btn").textContent = buttonLabel;
+  document.getElementById("footer").textContent = removing
+    ? "Website Blocker — this site will stay unblocked"
+    : `Website Blocker — blocks again after ${UNLOCK_MINUTES} minutes`;
 
   // ── 2. Word counter ──────────────────────────────────────────────────────
   const MIN_WORDS = 6;
@@ -41,15 +50,15 @@
 
     if (count === 0) {
       counter.textContent = "";
-      counter.className   = "word-counter";
+      counter.className   = "counter";
       submitBtn.disabled  = true;
     } else if (count < MIN_WORDS) {
       counter.textContent = `${count} / ${MIN_WORDS} words`;
-      counter.className   = "word-counter warning";
+      counter.className   = "counter warn";
       submitBtn.disabled  = true;
     } else {
       counter.textContent = `${count} words ✓`;
-      counter.className   = "word-counter valid";
+      counter.className   = "counter valid";
       submitBtn.disabled  = false;
     }
   });
@@ -71,10 +80,11 @@
     errorMsg.textContent  = "";
 
     try {
-      const res = await chrome.runtime.sendMessage({
-        type:   "unlockDomain",
-        domain: blockedDomain,
-      });
+      const res = await chrome.runtime.sendMessage(
+        removing
+          ? { type: "removeDomain", domain: blockedDomain }
+          : { type: "unlockHost", host: blockedDomain }
+      );
 
       if (!res || !res.success) throw new Error(res?.error || "unlock failed");
 
@@ -84,7 +94,7 @@
     } catch (err) {
       errorMsg.textContent  = `// ERR: ${err.message}`;
       submitBtn.disabled    = false;
-      submitBtn.textContent = "OVERRIDE_ACCESS";
+      submitBtn.textContent = buttonLabel;
     }
   });
 
