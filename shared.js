@@ -8,6 +8,8 @@
 //   local.openFor        <minutes> or "forever"       your last choice on the block screen
 //   local.lockUntil      <ms time>                    when the lock-in ends
 //   local.usage          { "2026-12-27": { "x.com": <seconds> } }
+//   local.watchMinutes   <minutes>                    your last choice for the timer
+//   local.watchTimer     see timer.js
 //   local.log            [{ t, domain, kind, text }]  history for the week page
 
 const UNLOCK_MINUTES = 5;   // first choice on the block screen, until you pick another

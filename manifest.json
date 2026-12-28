@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Website Blocker",
-  "version": "1.4.0",
+  "version": "1.6.1",
   "description": "Block distracting sites, and hide Shorts, recommendations and other distractions on YouTube.",
 
   "icons": {
@@ -38,6 +38,11 @@
       "run_at": "document_start"
     },
     {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["timer.js"],
+      "run_at": "document_end"
+    },
+    {
       "matches": ["https://www.youtube.com/embed/*", "https://www.youtube-nocookie.com/embed/*"],
       "css": ["youtube/content.css"],
       "js": ["youtube/defaults.js", "youtube/content.js"],
@@ -49,7 +54,8 @@
   "permissions": [
     "storage",
     "alarms",
-    "tabs"
+    "tabs",
+    "scripting"
   ],
 
   "host_permissions": [

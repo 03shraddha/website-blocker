@@ -19,6 +19,7 @@
     <button role="tab" id="tab-sites" aria-controls="panel-sites" aria-selected="true">sites</button>
     <button role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1">plan</button>
     <button role="tab" id="tab-youtube" aria-controls="panel-youtube" aria-selected="false" tabindex="-1">youtube</button>
+    <button role="tab" id="tab-timer" aria-controls="panel-timer" aria-selected="false" tabindex="-1">timer</button>
   </div>
 
   <div id="panel-sites" role="tabpanel" aria-labelledby="tab-sites">
@@ -80,12 +81,31 @@
     </div>
   </div>
 
+  <div id="panel-timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
+    <h2>timer:</h2>
+    <p class="note">stays on top of every website until the time is up.</p>
+    <form id="timer-setup">
+      <div class="chips" role="radiogroup" aria-label="how long">
+        <label><input type="radio" name="timer" value="10" /><span>10 min</span></label>
+        <label><input type="radio" name="timer" value="15" checked /><span>15 min</span></label>
+        <label><input type="radio" name="timer" value="30" /><span>30 min</span></label>
+        <label><input type="radio" name="timer" value="own" /><span>my own</span></label>
+      </div>
+      <div class="timer-go">
+        <label class="mins" id="timer-own" hidden><input type="number" id="timer-minutes" min="1" max="600" value="15" required /> min</label>
+        <button class="main-btn">start the timer</button>
+      </div>
+    </form>
+    <p id="timer-on" hidden><span class="mark blue" id="timer-left"></span> <button class="text-btn" id="timer-stop">stop</button></p>
+  </div>
+
   <script src="shared.js"></script>
   <script src="ask-why.js"></script>
   <script src="popup.js"></script>
   <script src="plan.js"></script>
   <script src="youtube/defaults.js"></script>
   <script src="youtube/popup.js"></script>
+  <script src="timer-popup.js"></script>
   <script src="tabs.js"></script>
 </body>
 </html>

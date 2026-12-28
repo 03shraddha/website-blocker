@@ -67,6 +67,12 @@ Open the popup on YouTube, or click the **youtube** tab in it. Each switch hides
 
 This is separate from blocking. To block YouTube completely, add it to your list in the **sites** tab.
 
+### Timer
+
+Click the **timer** tab, pick 10, 15 or 30 minutes or your own number up to 600, and click **start the timer**. The countdown stays on top of every website you open, in full screen too. Drag it where you like; it stays there on the next page. Every tab shows the same time.
+
+At zero, **change tab** takes you to the last tab you used on another site. On YouTube the video is paused as well. Chrome does not allow extensions on its own pages, such as a new tab or settings, so the timer keeps counting there but does not show.
+
 ---
 
 ## Files
@@ -80,6 +86,8 @@ This is separate from blocking. To block YouTube completely, add it to your list
 | `popup.html/js/css` | Popup and its **sites** tab |
 | `plan.js` | The **plan** tab |
 | `tabs.js` | Switches between the popup tabs |
+| `timer.js` | The timer on top of every website |
+| `timer-popup.js` | The **timer** tab |
 | `ask-why.js` | Asks for the 6 words in the popup |
 | `blocked.html/js` | Block, limit, pause and lock-in screens |
 | `week.html/js` | The **your week** page |

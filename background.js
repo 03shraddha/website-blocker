@@ -10,7 +10,7 @@ const REBLOCK = "reblock:";
 const HOURS   = "hours";
 
 const handlers = {
-  blockDomain, unlockHost, passPause, removeDomain, setRule, setSchedule, startLock, tick, logStop, clearHistory,
+  blockDomain, unlockHost, passPause, removeDomain, setRule, setSchedule, startLock, tick, logStop, clearHistory, leaveSite,
 };
 
 // Changes run one at a time, so two quick messages can't overwrite each other.
@@ -23,7 +23,7 @@ function inTurn(job) {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!Object.hasOwn(handlers, message.type)) return;
-  inTurn(() => handlers[message.type](message))
+  inTurn(() => handlers[message.type](message, sender))
     .then(() => sendResponse({ success: true }))
     .catch((err) => sendResponse({ success: false, error: err.message }));
   return true; // keep channel open for async response
@@ -222,6 +222,25 @@ async function blockOpenTabs() {
   );
 }
 
+// The timer ended. Go to the tab used last on another site, or open a new one.
+async function leaveSite(message, { tab }) {
+  const site = (t) => { try { return normalize(new URL(t.url || t.pendingUrl).hostname); } catch { return ""; } };
+  const tabs = await chrome.tabs.query({ windowId: tab.windowId });
+  const [last] = tabs
+    .filter((t) => t.id !== tab.id && site(t) !== site(tab))
+    .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  if (last) await chrome.tabs.update(last.id, { active: true });
+  else await chrome.tabs.create({ windowId: tab.windowId });
+}
+
+// Chrome only adds timer.js to pages that load later, so add it to the open ones.
+async function addTimerToOpenTabs() {
+  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"], discarded: false });
+  // Some pages, such as the Chrome Web Store, refuse it. Ignore those.
+  await Promise.all(tabs.map((tab) =>
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["timer.js"] }).catch(() => {})));
+}
+
 // Chrome can drop alarms on restart, so set them again from storage.
 async function restore() {
   const { unlocks } = await getState();
@@ -237,6 +256,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === HOURS) await armHours();
 });
 chrome.runtime.onInstalled.addListener(restore);
+chrome.runtime.onInstalled.addListener(addTimerToOpenTabs);
 chrome.runtime.onStartup.addListener(restore);
 
 // Covers changes that arrive from another computer through Chrome sync.

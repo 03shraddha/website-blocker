@@ -10,7 +10,7 @@ h2 { font-size: 15px; font-weight: 600; }
 .tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin: 16px 24px 0;
   padding: 4px;
   background: var(--card);
@@ -20,13 +20,14 @@ h2 { font-size: 15px; font-weight: 600; }
 .tabs-knob {
   position: absolute;
   inset: 4px auto 4px 4px;
-  width: calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / 4);
   border-radius: 999px;
   background: var(--peach);
   transition: transform 0.25s var(--ease-out), background 0.25s ease;
 }
 .tabs[data-active="1"] .tabs-knob { transform: translateX(100%); background: var(--lavender); }
 .tabs[data-active="2"] .tabs-knob { transform: translateX(200%); background: var(--blue); }
+.tabs[data-active="3"] .tabs-knob { transform: translateX(300%); background: var(--yellow); }
 .tabs button {
   position: relative;
   padding: 6px 0;
@@ -90,6 +91,11 @@ input[type="number"] { width: 62px; }
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #hours-form { margin-top: 12px; }
 .times { margin-bottom: 12px; }
+
+/* Timer */
+#panel-timer { padding: 20px 24px 24px; }
+.timer-go { display: flex; align-items: center; gap: 12px; }
+#timer-on { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 
 /* YouTube */
 .yt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 24px; text-transform: lowercase; }

@@ -1,4 +1,4 @@
-// tabs.js — switches the popup between sites, plan and YouTube.
+// tabs.js — switches the popup between sites, plan, YouTube and the timer.
 // Opens on YouTube when the current tab is YouTube.
 
 (async function () {
