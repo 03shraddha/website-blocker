@@ -45,8 +45,8 @@
   if (!removing) chrome.runtime.sendMessage({ type: "logStop", host });
 
   const views = {
-    block:  { heading: "you blocked", button: `open for ${UNLOCK_MINUTES} minutes`, footer: `it gets blocked again after ${UNLOCK_MINUTES} minutes` },
-    limit:  { heading: `that's your ${verdict?.minutes} min today on`, button: `${UNLOCK_MINUTES} more minutes`, footer: "your limit starts again tomorrow" },
+    block:  { heading: "you blocked" },
+    limit:  { heading: `that's your ${verdict?.minutes} min today on` },
     remove: { heading: "remove", end: " from your list?", button: "remove from list", footer: "this website will stay unblocked" },
     pause:  { heading: "take a breath before", button: `open ${host}`, footer: "" },
     lock:   { heading: "you're locked in.", end: ` opens after ${clockTime(state.lockUntil)}`, footer: "" },
@@ -54,7 +54,7 @@
   const view = views[reason];
   $("heading").textContent     = view.heading;
   $("heading-end").textContent = view.end || "";
-  $("footer").textContent      = view.footer;
+  $("footer").textContent      = view.footer || "";
   button.textContent           = view.button || "";
   if (reason === "lock") { button.hidden = true; return; }
 
@@ -96,17 +96,52 @@
   $("words").hidden = false;
   counter.textContent = `at least ${MIN_WORDS} words`;
 
+  // How long to open it for. Starts on your last choice.
+  const radios = [...document.querySelectorAll('[name="open-for"]')];
+  const other  = $("other-minutes");
+  const picked = () => radios.find((r) => r.checked)?.value;
+  const openFor = () => (picked() === "forever" ? "forever" : Number(picked() === "other" ? other.value : picked()));
+
+  function showOpenFor() {
+    const time = openFor();
+    $("other").hidden = picked() !== "other";
+    const minutes = isOpenFor(time) ? `${time} minute${time === 1 ? "" : "s"}` : "… minutes";
+    if (time === "forever") {
+      button.textContent = "open until i block it";
+      $("footer").textContent = "to block it again, click the extension icon on the site";
+    } else if (reason === "limit") {
+      button.textContent = minutes.replace(" ", " more ");
+      $("footer").textContent = "your limit starts again tomorrow";
+    } else {
+      button.textContent = `open for ${minutes}`;
+      $("footer").textContent = `it gets blocked again after ${minutes}`;
+    }
+  }
+
+  function updateButton() {
+    button.disabled = countWords(textarea.value) < MIN_WORDS || !(removing || isOpenFor(openFor()));
+  }
+
+  if (!removing) {
+    $("open-for").hidden = false;
+    const last = radios.find((r) => r.value === String(state.openFor));
+    if (!last) other.value = state.openFor;
+    (last || radios.find((r) => r.value === "other")).checked = true;
+    showOpenFor();
+    $("open-for").addEventListener("input", () => { showOpenFor(); updateButton(); });
+  }
+
   textarea.addEventListener("input", () => {
     const count  = countWords(textarea.value);
     const enough = count >= MIN_WORDS;
     counter.textContent = enough ? `${count} words ✓` : count ? `${count} / ${MIN_WORDS} words` : `at least ${MIN_WORDS} words`;
     counter.classList.toggle("valid", enough);
-    button.disabled = !enough;
+    updateButton();
   });
 
   button.addEventListener("click", () => submit(
     removing
       ? { type: "removeDomain", domain: host, text: textarea.value }
-      : { type: "unlockHost", host, text: textarea.value }
+      : { type: "unlockHost", host, text: textarea.value, openFor: openFor() }
   ));
 })();

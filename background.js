@@ -91,23 +91,27 @@ async function endUnlocks(unlocks, domains) {
   await chrome.storage.local.set({ unlocks });
 }
 
-async function open(state, host, minutes) {
-  const until = Date.now() + minutes * 60 * 1000;
+// openFor is a number of minutes, or "forever" for "until i block it".
+async function open(state, host, openFor) {
+  const until = openFor === "forever" ? FOREVER : Date.now() + openFor * 60 * 1000;
   for (const d of coveringDomains(state.blockedDomains, host)) {
     state.unlocks[d] = until;
-    await chrome.alarms.create(REBLOCK + d, { when: until });
+    if (until === FOREVER) await chrome.alarms.clear(REBLOCK + d);
+    else await chrome.alarms.create(REBLOCK + d, { when: until });
   }
   await chrome.storage.local.set({ unlocks: state.unlocks });
 }
 
-// Open a site for UNLOCK_MINUTES. It stays on the list.
-async function unlockHost({ host, text }) {
+// Open a site for the time picked on the block screen. It stays on the list.
+async function unlockHost({ host, text, openFor }) {
   if (!host) throw new Error("no website given");
   const state = await getState();
   refuseIfLocked(state);
   requireWords(text);
+  if (!isOpenFor(openFor)) throw new Error(`pick a time from 1 to ${MAX_UNLOCK_MINUTES} minutes`);
   const domain = decide(state, host)?.domain;
-  await open(state, host, UNLOCK_MINUTES);
+  await open(state, host, openFor);
+  await chrome.storage.local.set({ openFor });
   if (domain) await addLog(domain, "open", text);
 }
 
@@ -222,7 +226,7 @@ async function blockOpenTabs() {
 async function restore() {
   const { unlocks } = await getState();
   for (const [d, until] of Object.entries(unlocks)) {
-    if (until > Date.now()) await chrome.alarms.create(REBLOCK + d, { when: until });
+    if (until > Date.now() && until !== FOREVER) await chrome.alarms.create(REBLOCK + d, { when: until });
   }
   await armHours();
   await blockOpenTabs();

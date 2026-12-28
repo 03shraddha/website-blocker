@@ -10,7 +10,14 @@
     body { min-height: 100vh; display: grid; place-items: center; padding: 40px 24px; font-size: 17px; }
     main { width: 100%; max-width: 540px; }
     h1 { margin-bottom: 32px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.5; overflow-wrap: anywhere; }
-    label { font-weight: 600; }
+    label, legend { font-weight: 600; }
+    fieldset { margin-bottom: 20px; border: 0; }
+    legend { margin-bottom: 10px; }
+    .chips label, .other { font-weight: 400; }
+    .chips label { flex: 1 0 auto; }
+    .chips span { padding-inline: 8px; }
+    .other { display: block; font-size: 15px; }
+    .other input { width: 76px; margin-right: 4px; }
     textarea {
       display: block;
       width: 100%;
@@ -57,6 +64,17 @@
       <textarea id="intention-input" placeholder="i should be finishing the project due tomorrow" rows="3"></textarea>
       <p class="counter" id="word-counter"></p>
     </div>
+
+    <fieldset id="open-for" hidden>
+      <legend>open it for</legend>
+      <div class="chips">
+        <label><input type="radio" name="open-for" value="5" /><span>5 min</span></label>
+        <label><input type="radio" name="open-for" value="30" /><span>30 min</span></label>
+        <label><input type="radio" name="open-for" value="other" /><span>other</span></label>
+        <label><input type="radio" name="open-for" value="forever" /><span>until i block it</span></label>
+      </div>
+      <label class="other" id="other" hidden><input type="number" id="other-minutes" min="1" max="600" value="15" /> minutes, up to 600</label>
+    </fieldset>
 
     <button class="main-btn" id="submit-btn" disabled></button>
     <p class="error" id="error-msg" role="alert"></p>

@@ -24,7 +24,7 @@
   // ── 2. The current site ─────────────────────────────────────────────────────
   function renderCurrent(state) {
     const covering = activeDomain ? coveringDomains(state.blockedDomains, activeDomain) : [];
-    const open = covering.some((d) => isUnlocked(state.unlocks, d) && ruleFor(state, d).mode !== "pause");
+    const open = covering.some((d) => isForever(state.unlocks, d) || (isUnlocked(state.unlocks, d) && ruleFor(state, d).mode !== "pause"));
     addRule.hidden = !activeDomain || covering.length > 0;
     blockBtn.disabled = !activeDomain || (covering.length > 0 && !open);
     blockBtn.textContent = open ? "block it again now" : covering.length > 0 ? "already on your list" : "add to my list";
@@ -53,6 +53,7 @@
     const { mode, minutes } = ruleFor(state, domain);
     if (isLocked(state)) return ["lavender", "locked"];
     if (!insideHours(state.schedule)) return ["yellow", "open, outside your hours"];
+    if (isForever(state.unlocks, domain)) return ["yellow", "open until you block it"];
     if (isUnlocked(state.unlocks, domain) && mode !== "pause") {
       return ["yellow", `open ${Math.ceil((state.unlocks[domain] - Date.now()) / 60000)} min`];
     }

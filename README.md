@@ -1,4 +1,4 @@
-<table align="right"><tr><td><img width="400" src="docs/demo.gif" alt="Blocking x.com, then typing six words to open it for five minutes"><br><sub>The page behind the popup is a stand-in.</sub></td></tr></table>
+<table align="right"><tr><td><img width="400" src="docs/demo.gif" alt="Blocking x.com, then typing six words and opening it for 30 minutes"><br><sub>The page behind the popup is a stand-in.</sub></td></tr></table>
 
 # Website Blocker — Chrome Extension
 
@@ -41,11 +41,12 @@ The extension icon will appear in your Chrome toolbar. If you don't see it, clic
 
 1. Go to a website, click the **Website Blocker** icon, pick a rule and click **add to my list**
 2. The rule decides what happens:
-   - **always block it**: the block screen shows. Type at least 6 words about what you should be doing to open the site for 5 minutes
+   - **always block it**: the block screen shows. Type at least 6 words about what you should be doing to open the site. You choose how long: 5 minutes, 30 minutes, your own number up to 600, or until you block it again. The screen remembers your last choice
    - **limit it each day**: the site is open until your minutes for the day run out, then it is blocked
    - **pause before it opens**: you wait 10 seconds, then choose. You are not asked again for 10 minutes
 3. A rule covers subdomains too: `x.com` also covers `pro.x.com`. Tabs that are already open are blocked as well
-4. To change a rule, use the menu under the site in the list. To take a site off, click **remove**
+4. To block an open site again before its time is up, click the icon on that site and click **block it again now**. **lock in** also ends every open site
+5. To change a rule, use the menu under the site in the list. To take a site off, click **remove**
 
 Any change that makes a site easier to open asks for your 6 words first.
 

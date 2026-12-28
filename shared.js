@@ -4,12 +4,15 @@
 //   sync.blockedDomains  ["x.com", ...]
 //   sync.rules           { "x.com": { mode: "block" | "limit" | "pause", minutes } }
 //   sync.schedule        { on, days: [0-6, Sunday = 0], from: "09:00", to: "17:00" }
-//   local.unlocks        { "x.com": <ms time> }       when each temporary unlock ends
+//   local.unlocks        { "x.com": <ms time> }       when each unlock ends, or FOREVER
+//   local.openFor        <minutes> or "forever"       your last choice on the block screen
 //   local.lockUntil      <ms time>                    when the lock-in ends
 //   local.usage          { "2026-12-27": { "x.com": <seconds> } }
 //   local.log            [{ t, domain, kind, text }]  history for the week page
 
-const UNLOCK_MINUTES = 5;   // length of an unlock after typing the words
+const UNLOCK_MINUTES = 5;   // first choice on the block screen, until you pick another
+const MAX_UNLOCK_MINUTES = 600;
+const FOREVER = Number.MAX_SAFE_INTEGER; // unlock end time for "until i block it"
 const PAUSE_SECONDS  = 10;  // wait before a "pause" site opens
 const PAUSE_PASS_MINUTES = 10; // no second pause within this time
 const TICK_SECONDS   = 5;   // how often time on a listed site is counted
@@ -34,19 +37,22 @@ const coveringDomains = (blockedDomains, hostname) =>
 async function getState() {
   const [s, l] = await Promise.all([
     chrome.storage.sync.get(["blockedDomains", "rules", "schedule"]),
-    chrome.storage.local.get(["unlocks", "lockUntil", "usage"]),
+    chrome.storage.local.get(["unlocks", "openFor", "lockUntil", "usage"]),
   ]);
   return {
     blockedDomains: s.blockedDomains || [],
     rules:          s.rules || {},
     schedule:       s.schedule || DEFAULT_SCHEDULE,
     unlocks:        l.unlocks || {},
+    openFor:        isOpenFor(l.openFor) ? l.openFor : UNLOCK_MINUTES,
     lockUntil:      l.lockUntil || 0,
     usage:          l.usage || {},
   };
 }
 
 const isUnlocked = (unlocks, domain) => (unlocks[domain] || 0) > Date.now();
+const isForever  = (unlocks, domain) => unlocks[domain] === FOREVER;
+const isOpenFor  = (v) => v === "forever" || (Number.isInteger(v) && v >= 1 && v <= MAX_UNLOCK_MINUTES);
 const isLocked   = (state) => state.lockUntil > Date.now();
 
 // ── Rules ──────────────────────────────────────────────────────────────────
