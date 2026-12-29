@@ -2,6 +2,8 @@
 
 # Website Blocker — Chrome Extension
 
+> **This now lives in [Boyle](https://github.com/03shraddha/readaloud-bulbul).** Boyle has the site blocker, the timer and the YouTube cleanup, and it also reads pages aloud and hides ads. New work happens there. If you install Boyle, remove this extension, because both would act on the same pages.
+
 A Chrome extension that blocks distracting websites and cleans up YouTube. Block a site, give it a daily limit, or add a pause before it opens. To open a blocked site, you must type what you should be doing instead (minimum 6 words).
 
 ---
